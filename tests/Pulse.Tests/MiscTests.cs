@@ -270,7 +270,7 @@ public class DemoTests
         Assert.True(summary.GetProperty("previous").GetProperty("visitors").GetInt64() > 100);
         var series = await c.Json("/api/stats/timeseries?period=12m");
         Assert.Equal(12, series.GetProperty("points").GetArrayLength());
-        foreach (var dim in new[] { "pages", "entries", "exits", "referrers", "countries", "browsers", "os", "devices", "languages", "screens", "events", "sites" })
+        foreach (var dim in new[] { "pages", "entries", "exits", "referrers", "countries", "cities", "browsers", "os", "devices", "languages", "screens", "events", "sites" })
             Assert.True((await c.Json($"/api/stats/breakdown?dim={dim}&period=30d")).GetProperty("rows").GetArrayLength() > 0, dim);
     }
 

@@ -44,6 +44,7 @@ public static class LiveEndpoints
         public string Os { get; set; } = "";
         public string Device { get; set; } = "";
         public string? Referrer { get; set; }
+        public string? City { get; set; }
     }
 
     sealed class Count { public string SiteId { get; set; } = ""; public long Active { get; set; } }
@@ -63,10 +64,10 @@ public static class LiveEndpoints
             // Newest first. All sites: rowid order is insertion order (cheap); one site: use the (site_id, ts) index.
             var recent = c.Query<Row>(
                 $"""
-                SELECT site_id AS SiteId, ts AS Ts, kind AS Kind, name AS Name, path AS Path, country AS Country, browser AS Browser, os AS Os, device AS Device, referrer AS Referrer
+                SELECT site_id AS SiteId, ts AS Ts, kind AS Kind, name AS Name, path AS Path, country AS Country, browser AS Browser, os AS Os, device AS Device, referrer AS Referrer, city AS City
                 FROM events WHERE {(site.Id is null ? "1=1 ORDER BY id DESC" : "site_id = @site ORDER BY ts DESC, id DESC")} LIMIT 50
                 """, new { site = site.Id })
-                .Select(r => new LiveEvent(r.SiteId, Iso.Utc(r.Ts), r.Kind == 1 ? "pageview" : "event", r.Name, r.Path, r.Country, r.Browser, r.Os, r.Device, r.Referrer))
+                .Select(r => new LiveEvent(r.SiteId, Iso.Utc(r.Ts), r.Kind == 1 ? "pageview" : "event", r.Name, r.Path, r.Country, r.Browser, r.Os, r.Device, r.Referrer, r.City))
                 .ToList();
             return Results.Json(new Live(active,
                 [.. sites.OrderByDescending(s => perSite.GetValueOrDefault(s.Id)).ThenBy(s => s.Name, StringComparer.Ordinal)

@@ -44,6 +44,9 @@ public sealed class Db
         using var c = Open();
         c.Execute("PRAGMA journal_mode=WAL");
         c.Execute(Schema);
+        // Added 2026-12-18: the visitor's city (Cloudflare's cf-ipcity). Older rows keep NULL.
+        if (!c.Query<string>("SELECT name FROM pragma_table_info('events')").Contains("city"))
+            c.Execute("ALTER TABLE events ADD COLUMN city TEXT");
         if (c.ExecuteScalar<long>("SELECT COUNT(*) FROM sites") == 0)
         {
             // Invalid JSON throws here on purpose: a typo in PULSE_SEED_SITES must not silently seed nothing.

@@ -431,6 +431,13 @@ const DEVICES: Weighted = [
   ['mobile', 0.38],
   ['tablet', 0.04],
 ];
+const CITIES: Weighted = [
+  ['Prague, CZ', 0.3],
+  ['Brno, CZ', 0.22],
+  ['Bratislava, SK', 0.09],
+  ['Vienna, AT', 0.05],
+  ['Berlin, DE', 0.04],
+];
 const LANGUAGES: Weighted = [
   ['cs-CZ', 0.5],
   ['en-US', 0.2],
@@ -495,6 +502,7 @@ export function breakdown(
       {
         referrers: REFERRERS,
         countries: COUNTRIES,
+        cities: CITIES,
         browsers: BROWSERS,
         os: OSES,
         devices: DEVICES,

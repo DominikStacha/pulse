@@ -51,7 +51,7 @@ export class LivePage {
         fresh: h.id > this.baseline,
         age: formatAgoShort(now - Date.parse(h.ts)),
         domain: this.sites.byId(h.siteId)?.domain ?? h.siteId,
-        place: countryName(h.country),
+        place: h.city ? `${h.city}, ${countryName(h.country)}` : countryName(h.country),
       }));
   });
 

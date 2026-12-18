@@ -7,11 +7,11 @@ namespace Pulse.Api;
 /// <summary>A validated event, ready to store. No IP, no user agent: those only feed the visitor hash.</summary>
 public sealed record NewEvent(
     string SiteId, string? Name, string Path, string? Title, string? Referrer, string? Country,
-    string Browser, string Os, string Device, string? Screen, string? Language, string? Data);
+    string Browser, string Os, string Device, string? Screen, string? Language, string? Data, string? City = null);
 
 public sealed record LiveEvent(
     string SiteId, string Ts, string Kind, string? Name, string Path, string? Country,
-    string Browser, string Os, string Device, string? Referrer);
+    string Browser, string Os, string Device, string? Referrer, string? City = null);
 
 /// <summary>Stores events: visitor hash, visit splitting (30 min gap), insert, live broadcast.</summary>
 public sealed class Events(Db db, Salts salts, LiveHub hub, TimeProvider clock)
@@ -35,11 +35,11 @@ public sealed class Events(Db db, Salts salts, LiveHub hub, TimeProvider clock)
                 "SELECT visit AS Visit, ts AS Ts FROM events WHERE site_id = @SiteId AND visitor = @visitor ORDER BY ts DESC LIMIT 1", new { e.SiteId, visitor });
             var visit = last is not null && now - last.Ts < VisitGapMs ? last.Visit : Random.Shared.NextInt64();
             c.Execute("""
-                INSERT INTO events(site_id, ts, visitor, visit, kind, name, path, title, referrer, country, browser, os, device, screen, language, data)
-                VALUES (@SiteId, @now, @visitor, @visit, @kind, @Name, @Path, @Title, @Referrer, @Country, @Browser, @Os, @Device, @Screen, @Language, @Data)
-                """, new { e.SiteId, now, visitor, visit, kind, e.Name, e.Path, e.Title, e.Referrer, e.Country, e.Browser, e.Os, e.Device, e.Screen, e.Language, e.Data });
+                INSERT INTO events(site_id, ts, visitor, visit, kind, name, path, title, referrer, country, city, browser, os, device, screen, language, data)
+                VALUES (@SiteId, @now, @visitor, @visit, @kind, @Name, @Path, @Title, @Referrer, @Country, @City, @Browser, @Os, @Device, @Screen, @Language, @Data)
+                """, new { e.SiteId, now, visitor, visit, kind, e.Name, e.Path, e.Title, e.Referrer, e.Country, e.City, e.Browser, e.Os, e.Device, e.Screen, e.Language, e.Data });
         }
-        hub.Publish(new LiveEvent(e.SiteId, Iso.Utc(now), kind == 1 ? "pageview" : "event", e.Name, e.Path, e.Country, e.Browser, e.Os, e.Device, e.Referrer));
+        hub.Publish(new LiveEvent(e.SiteId, Iso.Utc(now), kind == 1 ? "pageview" : "event", e.Name, e.Path, e.Country, e.Browser, e.Os, e.Device, e.Referrer, e.City));
     }
 }
 
@@ -106,10 +106,22 @@ public static class Ingest
             events.Store(new NewEvent(
                     website, name, PathOf(Str(p, "url")), null, RefHost(Str(p, "referrer"), host),
                     Countries.FromHeader(ctx.Request.Headers["CF-IPCountry"].ToString()),
-                    browser, os, device, screen, Cut(Str(p, "language"), 35), null),
+                    browser, os, device, screen, Cut(Str(p, "language"), 35), null, City(ctx.Request.Headers["CF-IPCity"].ToString())),
                 ClientIp(ctx), ua);
             return Results.Json(new { ok = true });
         }
+    }
+
+    /// <summary>
+    /// Cloudflare's cf-ipcity (managed transform „Add visitor location headers“ on the zone that receives /api/send): the
+    /// city of the IP, never the IP. Percent-encoded or plain UTF-8; empty or a control character = no city.
+    /// </summary>
+    public static string? City(string? v)
+    {
+        if (string.IsNullOrWhiteSpace(v)) return null;
+        if (v.Contains('%')) { try { v = Uri.UnescapeDataString(v); } catch (UriFormatException) { return null; } }
+        v = v.Trim();
+        return v.Length == 0 || v.Any(char.IsControl) ? null : Cut(v, 80);
     }
 
     static IResult Err(int status, string error) => Results.Json(new { error }, statusCode: status);

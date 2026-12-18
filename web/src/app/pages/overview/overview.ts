@@ -46,7 +46,10 @@ const TECH: Tab[] = [
   { id: 'os', label: 'OS' },
   { id: 'devices', label: 'Devices' },
 ];
-const LANGUAGES: Tab[] = [{ id: 'languages', label: 'Languages' }];
+const LANGUAGES: Tab[] = [
+  { id: 'cities', label: 'Cities' },
+  { id: 'languages', label: 'Languages' },
+];
 const EVENTS: Tab[] = [{ id: 'events', label: 'Events' }];
 const SITES: Tab[] = [{ id: 'sites', label: 'Sites' }];
 

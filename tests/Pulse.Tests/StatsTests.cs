@@ -341,7 +341,7 @@ public class StatsTests
         var recent = live.GetProperty("recent").EnumerateArray().ToArray();
         Assert.Equal(["/future", "/routes", "/b", "/a", "/a", "/just-too-old", "/old"], recent.Select(r => r.GetProperty("path").GetString()));
         var hit = recent[4]; // the pageview; recent[3] is the custom event of the same visitor
-        Assert.Equal(["siteId", "ts", "kind", "name", "path", "country", "browser", "os", "device", "referrer"], hit.EnumerateObject().Select(p => p.Name));
+        Assert.Equal(["siteId", "ts", "kind", "name", "path", "country", "browser", "os", "device", "referrer", "city"], hit.EnumerateObject().Select(p => p.Name));
         Assert.Equal("pageview", hit.GetProperty("kind").GetString());
         Assert.Equal("2026-11-14T11:55:01.000Z", hit.GetProperty("ts").GetString());
         Assert.Equal("google.com", hit.GetProperty("referrer").GetString());
@@ -395,7 +395,7 @@ public class StatsTests
             if (line.StartsWith("data: ")) data.Add(JsonDocument.Parse(line[6..]).RootElement.Clone());
         }
         Assert.Equal(["hit", "hit"], events);
-        Assert.Equal(["siteId", "ts", "kind", "name", "path", "country", "browser", "os", "device", "referrer"], data[0].EnumerateObject().Select(p => p.Name));
+        Assert.Equal(["siteId", "ts", "kind", "name", "path", "country", "browser", "os", "device", "referrer", "city"], data[0].EnumerateObject().Select(p => p.Name));
         Assert.Equal("/live-test", data[0].GetProperty("path").GetString());
         Assert.Equal("pageview", data[0].GetProperty("kind").GetString());
         Assert.Equal("SK", data[0].GetProperty("country").GetString());

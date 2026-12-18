@@ -298,6 +298,23 @@ public class IngestTests
         Assert.Equal(expected, Assert.Single(f.Db.Events()).Country);
     }
 
+    [Theory]
+    [InlineData("Brno", "Brno")]
+    [InlineData("Plzeň", "Plzeň")]
+    [InlineData("Plze%C5%88", "Plzeň")]
+    [InlineData("  ", null)]
+    [InlineData("", null)]
+    public async Task City_comes_from_CF_IPCity(string header, string? expected)
+    {
+        var (f, c) = await Start();
+        using var _ = f;
+        await c.Send(TestExtensions.Pageview(), Uas.Chrome, ("CF-IPCountry", "CZ"), ("CF-IPCity", header));
+        var e = Assert.Single(f.Db.Events());
+        Assert.Equal(expected, e.City);
+        var row = (await c.Json("/api/stats/breakdown?dim=cities&period=today")).GetProperty("rows")[0];
+        Assert.Equal(expected is null ? null : expected + ", CZ", row.GetProperty("key").GetString());
+    }
+
     [Fact]
     public async Task Country_is_null_without_the_header()
     {

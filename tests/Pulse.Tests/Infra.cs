@@ -102,6 +102,7 @@ public sealed class Ev
     public string? Title { get; set; }
     public string? Referrer { get; set; }
     public string? Country { get; set; }
+    public string? City { get; set; }
     public string Browser { get; set; } = "";
     public string Os { get; set; } = "";
     public string Device { get; set; } = "";
@@ -114,7 +115,7 @@ public static class TestExtensions
 {
     public static List<Ev> Events(this Db db) => db.Rows<Ev>(
         "SELECT site_id AS SiteId, ts AS Ts, visitor AS Visitor, visit AS Visit, kind AS Kind, name AS Name, path AS Path, title AS Title, referrer AS Referrer, " +
-        "country AS Country, browser AS Browser, os AS Os, device AS Device, screen AS Screen, language AS Language, data AS Data FROM events ORDER BY id");
+        "country AS Country, city AS City, browser AS Browser, os AS Os, device AS Device, screen AS Screen, language AS Language, data AS Data FROM events ORDER BY id");
 
     public static void Add(this Db db, string site, DateTimeOffset at, long visitor, long visit, int kind = 1, string? name = null, string path = "/",
         string? referrer = null, string? country = null, string browser = "Chrome", string os = "Windows", string device = "desktop",

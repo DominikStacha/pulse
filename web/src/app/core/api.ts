@@ -43,6 +43,7 @@ export type Dim =
   | 'exits'
   | 'referrers'
   | 'countries'
+  | 'cities'
   | 'browsers'
   | 'os'
   | 'devices'
@@ -71,6 +72,8 @@ export type LiveEvent = {
   name: string | null;
   path: string;
   country: string | null;
+  /** Cloudflare's cf-ipcity; missing on hits stored before 2026-12-18. */
+  city?: string | null;
   browser: string;
   os: string;
   device: string;

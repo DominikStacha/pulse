@@ -74,6 +74,8 @@ public static partial class Dashboard
             "exits" => PerVisit("path", "DESC"),
             "referrers" => PerVisit("referrer", "ASC"),
             "countries" => Simple("country", 1, byVisitors),
+            // „Brno, CZ“: the same city name in two countries stays two rows; no city = NULL („Unknown“).
+            "cities" => Simple("city || ', ' || coalesce(country, '?')", 1, byVisitors),
             "browsers" => Simple("browser", 1, byVisitors),
             "os" => Simple("os", 1, byVisitors),
             "devices" => Simple("device", 1, byVisitors),
@@ -135,7 +137,7 @@ public static partial class Dashboard
             var (w, error) = Q.Period(rq, clock);
             if (w is null) return Q.Err(400, error!);
             if (BreakdownSql(dim, Q.SiteWhere(site.Id)) is not { } sql)
-                return Q.Err(400, "invalid dim (pages|entries|exits|referrers|countries|browsers|os|devices|languages|screens|events|sites)");
+                return Q.Err(400, "invalid dim (pages|entries|exits|referrers|countries|cities|browsers|os|devices|languages|screens|events|sites)");
             var limit = int.TryParse(rq.Query["limit"], out var l) ? Math.Clamp(l, 1, 100) : 10;
 
             var p = new { site = site.Id, from = w.From, to = w.To, limit };
